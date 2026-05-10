@@ -413,8 +413,7 @@
 
     /* ── Mannequin ── */
     .mannequin { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .mslot { width: 100%; border: 2px dashed #e0e0e0; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; transition: all .2s; color: #bbb; }
-    .mslot.on { border-style: solid; color: var(--text); }
+    .mslot { width: 100%; border: 2px solid #e8e8e8; border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; transition: border-color .2s; }
     .mslot[data-c="hat"]        { max-width: 58%; }
     .mslot[data-c="sunglasses"] { max-width: 64%; }
     .mslot[data-c="outer"]      { max-width: 100%; }
@@ -424,11 +423,8 @@
     .mslot[data-c="shoes"]      { max-width: 66%; }
     .mslot[data-c="bag"]        { max-width: 60%; }
     .mslot[data-c="others"]     { max-width: 70%; }
-    .mthumb { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; overflow: hidden; }
+    .mthumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; }
     .mthumb img { width: 100%; height: 100%; object-fit: cover; }
-    .minfo { flex: 1; min-width: 0; }
-    .mcat  { font-size: 9px; color: var(--text2); text-transform: uppercase; letter-spacing: .4px; }
-    .mname { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ── Saved coords ── */
     .cgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -816,17 +812,20 @@ function renderCoordBuilder() {
 function buildMannequin(elId, itemMap) {
   const m = document.getElementById(elId);
   m.innerHTML = '';
-  CATS.forEach(c => {
-    const cl = itemMap[c.id] ? clothes.find(x => x.id === itemMap[c.id]) : null;
+  const selected = CATS.filter(c => itemMap[c.id] && clothes.find(x => x.id === itemMap[c.id]));
+  if (!selected.length) {
+    m.innerHTML = '<div style="color:#ccc;font-size:13px;padding:24px 0;text-align:center">アイテムが選択されていません</div>';
+    return;
+  }
+  selected.forEach(c => {
+    const cl = clothes.find(x => x.id === itemMap[c.id]);
     const slot = document.createElement('div');
-    slot.className = 'mslot' + (cl ? ' on' : '');
+    slot.className = 'mslot';
     slot.dataset.c = c.id;
-    if (cl) slot.style.borderColor = cl.color;
-    slot.innerHTML = cl
-      ? `<div class="mthumb" style="background:${cl.color}30">${cl.image ? `<img src="${cl.image}" alt="">` : c.icon}</div>
-         <div class="minfo"><div class="mcat">${c.name}</div><div class="mname">${esc(cl.name)}</div></div>`
-      : `<div class="mthumb" style="background:#f0f0f0;color:#ccc">${c.icon}</div>
-         <div class="minfo"><div class="mcat">${c.name}</div><div class="mname" style="color:#ccc;font-size:11px">未選択</div></div>`;
+    slot.style.borderColor = cl.color;
+    slot.innerHTML = cl.image
+      ? `<div class="mthumb"><img src="${cl.image}" alt=""></div>`
+      : `<div class="mthumb" style="background:${cl.color}22">${c.icon}</div>`;
     m.appendChild(slot);
   });
 }
